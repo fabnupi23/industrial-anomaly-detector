@@ -89,7 +89,7 @@ Rules:
 - At most `IAD_MAX_ROWS` readings (default 20,000) are accepted. The body size is capped at
   `IAD_MAX_ROWS × 512` bytes and checked before the body is parsed.
 
-Response:
+Response (a local run of the simulated valve closure used in the CI smoke test):
 
 ```jsonc
 {

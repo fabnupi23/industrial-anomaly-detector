@@ -186,7 +186,9 @@ curl -s -X POST http://127.0.0.1:8000/api/v1/models/simulator-conv-ae/score \
   -d @readings.json
 ```
 
-The response for a simulated valve closure (1,200 readings) on the default compose stack:
+The response for a simulated valve closure (1,200 readings), from a local run on Windows. The
+Linux CI smoke test of the same request flagged 448 readings in 15 events: autoencoder scores
+differ slightly across platforms, so readings near the threshold can flip.
 
 ```jsonc
 {
