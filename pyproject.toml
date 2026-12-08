@@ -1,0 +1,111 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "industrial-anomaly-detector"
+version = "1.0.0"
+description = "Anomaly detection for industrial IoT sensor streams: Isolation Forest and PyTorch autoencoders, reproducible experiments on the SKAB benchmark, a FastAPI scoring service and a Streamlit dashboard."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Fabián Núñez" }]
+requires-python = ">=3.12"
+keywords = ["anomaly-detection", "iot", "time-series", "pytorch", "autoencoder", "isolation-forest"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    # CPU builds: pip install torch --index-url https://download.pytorch.org/whl/cpu
+    "torch>=2.15,<3",
+    "filelock>=4.3",  # torch dependency; older releases have known vulnerabilities
+    "numpy>=2.5",
+    "pandas>=3.1",
+    "scikit-learn>=1.9,<2",
+    "joblib>=1.6",
+    "pydantic>=2.14",
+    "pydantic-settings>=2.16",
+    "pyyaml>=6.0",
+    "fastapi>=0.165,<1",
+    "uvicorn[standard]>=0.56",
+    "httpx>=0.29",
+    "streamlit>=1.68",
+    "plotly>=7.2",
+    "matplotlib>=3.11",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9",
+    "pytest-cov>=7",
+    "ruff>=0.17",
+    "mypy>=2.4",
+    "pandas-stubs>=3",
+    "types-PyYAML>=6.0",
+    "pip-audit>=2.9",
+]
+
+[project.scripts]
+iad = "iad.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+iad = ["py.typed"]
+
+# ------------------------------------------------------------------ pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    "error::DeprecationWarning:iad.*",
+    "ignore:Using `httpx` with `starlette.testclient`",
+]
+
+[tool.coverage.run]
+source = ["src/iad"]  # a path, not a package: Streamlit runs the dashboard as __main__
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+exclude_lines = ["pragma: no cover", "if __name__ == .__main__.:", "if TYPE_CHECKING:"]
+
+# -------------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "N", "S", "RUF", "C4", "PT", "NPY"]
+ignore = [
+    "S101",
+    "RUF001",  # "–" is the deliberate placeholder for missing values in reports and the UI
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S311", "N806"]
+# Conventional ML names: X for feature matrices.
+"src/iad/models/**" = ["N803", "N806"]
+
+# -------------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+packages = ["iad"]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "joblib.*", "plotly.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false

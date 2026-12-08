@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+/.venv/
+/venv/
+
+# Tooling caches and reports
+/.pytest_cache/
+/.mypy_cache/
+/.ruff_cache/
+/.coverage
+/.coverage.*
+/coverage.xml
+/htmlcov/
+
+# Data, experiment outputs and trained models: regenerated, never committed.
+# (SKAB is GPL-3.0 and downloaded on demand; models are rebuilt by `iad train`.)
+/data/
+/runs/
+/models/
+
+# Secrets
+.env
+.env.*
+!.env.example
+!.env.docker.example
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
