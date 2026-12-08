@@ -1,0 +1,17 @@
+name: skab-pe-conv-ae-raw
+description: "1-D convolutional autoencoder; score = window reconstruction error. Ablation: no detrending."
+dataset: skab
+protocol: per_experiment
+train_points: 400
+model:
+  kind: conv_autoencoder
+  window: 30
+  params:
+    latent: 16
+    channels: 32
+    epochs: 40
+    patience: 5
+threshold:
+  quantile: 0.99
+  calibration_fraction: 0.2
+seed: 42

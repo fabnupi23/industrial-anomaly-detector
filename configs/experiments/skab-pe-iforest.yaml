@@ -1,0 +1,17 @@
+name: skab-pe-iforest
+description: "Isolation Forest on 48 window features (level, spread, range, last value and trend per sensor). SKAB protocol, thermal sensors detrended."
+dataset: skab
+protocol: per_experiment
+train_points: 400
+model:
+  kind: isolation_forest
+  window: 30
+  params:
+    n_estimators: 200
+preprocessing:
+  detrend_sensors: [temperature, thermocouple]
+  detrend_window: 120
+threshold:
+  quantile: 0.99
+  calibration_fraction: 0.2
+seed: 42

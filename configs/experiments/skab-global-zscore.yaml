@@ -1,0 +1,11 @@
+name: skab-global-zscore
+description: "Baseline: mean of the largest absolute z-score across sensors. Naive deployment: trained on the fault-free recording only."
+dataset: skab
+protocol: global
+model:
+  kind: zscore
+  window: 10
+threshold:
+  quantile: 0.99
+  calibration_fraction: 0.2
+seed: 42

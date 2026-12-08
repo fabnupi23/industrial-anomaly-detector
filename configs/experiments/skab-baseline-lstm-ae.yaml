@@ -1,0 +1,22 @@
+name: skab-baseline-lstm-ae
+description: "LSTM sequence-to-sequence autoencoder; score = window reconstruction error. Single deployable model, per-stream baseline, thermal sensors detrended."
+dataset: skab
+protocol: pooled
+train_points: 400
+model:
+  kind: lstm_autoencoder
+  window: 30
+  params:
+    latent: 16
+    channels: 32
+    epochs: 40
+    patience: 5
+preprocessing:
+  detrend_sensors: [temperature, thermocouple]
+  detrend_window: 120
+  baseline_points: 400
+threshold:
+  quantile: 0.99
+  calibration_fraction: 0.2
+seed: 42
+export_bundle: true

@@ -1,0 +1,14 @@
+name: simulator-iforest
+description: "Isolation Forest on 48 window features, deployed for scoring."
+dataset: simulator
+protocol: global
+model:
+  kind: isolation_forest
+  window: 30
+  params:
+    n_estimators: 200
+threshold:
+  quantile: 0.99
+  calibration_fraction: 0.2
+seed: 42
+export_bundle: true

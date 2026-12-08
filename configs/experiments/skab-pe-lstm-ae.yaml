@@ -1,0 +1,20 @@
+name: skab-pe-lstm-ae
+description: "LSTM sequence-to-sequence autoencoder; score = window reconstruction error. SKAB protocol, thermal sensors detrended."
+dataset: skab
+protocol: per_experiment
+train_points: 400
+model:
+  kind: lstm_autoencoder
+  window: 30
+  params:
+    latent: 16
+    channels: 32
+    epochs: 40
+    patience: 5
+preprocessing:
+  detrend_sensors: [temperature, thermocouple]
+  detrend_window: 120
+threshold:
+  quantile: 0.99
+  calibration_fraction: 0.2
+seed: 42

@@ -1,0 +1,16 @@
+name: simulator-global-lstm-ae
+description: "LSTM sequence-to-sequence autoencoder; score = window reconstruction error."
+dataset: simulator
+protocol: global
+model:
+  kind: lstm_autoencoder
+  window: 30
+  params:
+    latent: 16
+    channels: 32
+    epochs: 40
+    patience: 5
+threshold:
+  quantile: 0.99
+  calibration_fraction: 0.2
+seed: 42

@@ -1,0 +1,17 @@
+name: simulator-conv-ae
+description: "1-D convolutional autoencoder, deployed for scoring."
+dataset: simulator
+protocol: global
+model:
+  kind: conv_autoencoder
+  window: 30
+  params:
+    latent: 16
+    channels: 32
+    epochs: 40
+    patience: 5
+threshold:
+  quantile: 0.99
+  calibration_fraction: 0.2
+seed: 42
+export_bundle: true

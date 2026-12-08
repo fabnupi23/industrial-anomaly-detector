@@ -1,0 +1,21 @@
+name: skab-baseline-conv-ae-q95
+description: "1-D convolutional autoencoder; score = window reconstruction error. Threshold sensitivity: quantile 0.95."
+dataset: skab
+protocol: pooled
+train_points: 400
+model:
+  kind: conv_autoencoder
+  window: 30
+  params:
+    latent: 16
+    channels: 32
+    epochs: 40
+    patience: 5
+preprocessing:
+  detrend_sensors: [temperature, thermocouple]
+  detrend_window: 120
+  baseline_points: 400
+threshold:
+  quantile: 0.95
+  calibration_fraction: 0.2
+seed: 42
