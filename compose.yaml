@@ -1,0 +1,88 @@
+# Train → serve → explore, locally.
+#
+#   cp .env.docker.example .env      # then generate the keys as described inside
+#   docker compose up -d --build
+#
+# API: http://127.0.0.1:8000/docs   Dashboard: http://127.0.0.1:8501
+# Set IAD_DEPLOY_DATASET=skab to train on SKAB (downloaded and checksum-verified on start).
+
+x-app: &app
+  build: .
+  image: industrial-anomaly-detector:local
+  environment: &env
+    IAD_ENVIRONMENT: production
+    IAD_LOG_JSON: "true"
+    IAD_API_KEYS: ${IAD_API_KEYS:?set IAD_API_KEYS in .env}
+    IAD_MODEL_SIGNING_KEY: ${IAD_MODEL_SIGNING_KEY:?set IAD_MODEL_SIGNING_KEY in .env}
+
+services:
+  trainer:
+    <<: *app
+    # One-shot: fits the deployable models and writes signed bundles to the shared volume.
+    command:
+      - sh
+      - -c
+      - >-
+        set -e;
+        if [ "$${IAD_DEPLOY_DATASET}" = skab ]; then iad data download; fi;
+        iad train "configs/deploy/$${IAD_DEPLOY_DATASET}";
+        iad models
+    environment:
+      <<: *env
+      IAD_DEPLOY_DATASET: ${IAD_DEPLOY_DATASET:-simulator}
+    volumes:
+      - models:/app/models
+      - data:/app/data
+    restart: "no"
+
+  api:
+    <<: *app
+    command: ["iad", "serve", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      trainer:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - models:/app/models:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    restart: unless-stopped
+
+  dashboard:
+    <<: *app
+    command: ["iad", "dashboard", "--host", "0.0.0.0", "--port", "8501"]
+    environment:
+      <<: *env
+      IAD_API_URL: http://api:8000
+      IAD_DASHBOARD_API_KEY: ${IAD_DASHBOARD_API_KEY:?set IAD_DASHBOARD_API_KEY in .env}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - models:/app/models:ro
+      - data:/app/data:ro
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  models:
+  data:
