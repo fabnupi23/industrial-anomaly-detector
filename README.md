@@ -257,7 +257,7 @@ Pages are deep-linkable (`?page=Detection+explorer`).
 
 ## Testing and quality
 
-- **133 tests, 97 % branch coverage**, gated at 90 % in CI. Coverage measures the dashboard
+- **133 tests, 96 % branch coverage** (from a clean clone), gated at 90 % in CI. Coverage measures the dashboard
   script too. Streamlit runs it as `__main__`, so coverage is configured by source path
   rather than package name.
 - The suite covers:
